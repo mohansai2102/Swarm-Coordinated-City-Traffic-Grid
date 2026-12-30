@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: g02-traffic-monitoring
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: AUTH_USER_ID
+        sync: false
+      - key: AUTH_PASSWORD_SALT
+        sync: false
+      - key: AUTH_PASSWORD_HASH
+        sync: false
+      - key: AUTH_AUTHORIZED_CITIES
+        value: Bhimavaram
