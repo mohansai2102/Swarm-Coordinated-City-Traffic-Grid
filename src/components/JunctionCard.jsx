@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { ArrowRightLeft, Car, Clock3, Gauge, Layers } from 'lucide-react';
 
 const SIGNAL_CONFIG = {
@@ -77,6 +78,27 @@ export default function JunctionCard({
           ? 'amber'
           : 'red'
     : junction.signalState;
+  const isRed = Boolean(liveSignal) && signalColor === 'red';
+  const [redWaitSec, setRedWaitSec] = useState(0);
+
+  // Track waiting time independently per junction: starts at 0s only when signal turns red,
+  // increments once per second while red, and resets to 0s on green or yellow.
+  useEffect(() => {
+    if (!isRed) {
+      setRedWaitSec(0);
+      return undefined;
+    }
+
+    setRedWaitSec(0);
+    const intervalId = window.setInterval(() => {
+      setRedWaitSec((prev) => prev + 1);
+    }, 1000);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [isRed]);
+
   const signalStyle = SIGNAL_CONFIG[signalColor] ?? SIGNAL_CONFIG.green;
   const phaseLabel = liveSignal?.phaseLabel ?? junction.phaseLabel;
   const remainingSec =
@@ -169,12 +191,12 @@ export default function JunctionCard({
         </div>
 
         <div>
-          <span className="flex items-center gap-1 text-[9px] uppercase tracking-wider text-amber-300/80">
+          <span className="flex items-center gap-1 text-[9px] uppercase tracking-wider text-emerald-300/80">
             <Clock3 className="h-2.5 w-2.5" aria-hidden="true" />
-            Wait*
+            Wait
           </span>
-          <p className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-slate-300">
-            {junction.avgWaitSec}
+          <p className="mt-0.5 font-mono text-sm font-semibold tabular-nums text-slate-100">
+            {redWaitSec}
             <span className="text-[10px] font-normal text-slate-500">s</span>
           </p>
         </div>
