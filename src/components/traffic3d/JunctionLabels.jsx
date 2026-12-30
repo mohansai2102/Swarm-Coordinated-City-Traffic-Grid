@@ -172,13 +172,27 @@ export default function JunctionLabels({
     <group name="junction-labels">
       {JUNCTIONS_3D.map((j) => {
         const isSelected = j.id === selectedJunctionId;
-        const liveEw = signalStates?.[j.id]?.ew ?? j.staticSignal;
+        const live = signalStates?.[j.id];
+        const approaches = live?.approaches;
+        const activeDot = live
+          ? live.controlMode === 'manual' && approaches
+            ? Object.values(approaches).includes('green')
+              ? 'green'
+              : Object.values(approaches).includes('amber')
+                ? 'amber'
+                : 'red'
+            : live.ew === 'green' || live.ns === 'green'
+              ? 'green'
+              : live.ew === 'amber' || live.ns === 'amber'
+                ? 'amber'
+                : 'red'
+          : j.staticSignal;
 
         return (
           <JunctionBadge
             key={`label-${j.id}`}
             junction={j}
-            signalState={liveEw}
+            signalState={activeDot}
             isSelected={isSelected}
             onSelect={onSelectJunction}
           />

@@ -63,7 +63,20 @@ export default function JunctionCard({
   isSelected,
   onSelect,
 }) {
-  const signalColor = liveSignal?.ew ?? junction.signalState;
+  const approaches = liveSignal?.approaches;
+  const signalColor = liveSignal
+    ? liveSignal.controlMode === 'manual' && approaches
+      ? Object.values(approaches).includes('green')
+        ? 'green'
+        : Object.values(approaches).includes('amber')
+          ? 'amber'
+          : 'red'
+      : liveSignal.ew === 'green' || liveSignal.ns === 'green'
+        ? 'green'
+        : liveSignal.ew === 'amber' || liveSignal.ns === 'amber'
+          ? 'amber'
+          : 'red'
+    : junction.signalState;
   const signalStyle = SIGNAL_CONFIG[signalColor] ?? SIGNAL_CONFIG.green;
   const phaseLabel = liveSignal?.phaseLabel ?? junction.phaseLabel;
   const remainingSec =

@@ -377,7 +377,10 @@ function isPerpendicularVehicleInBox(state, junctionId, myAxis) {
       if (stop.junctionId !== junctionId) continue;
       const front = v.s + v.length / 2;
       const rear = v.s - v.length / 2;
-      if (front > stop.boxStartS - 0.5 && rear < stop.boxEndS + 0.5) {
+      // Only treat vehicles strictly INSIDE the junction box as occupying it.
+      // Vehicles stopped behind the stop line or at the box buffer (boxStartS - 0.25)
+      // must never block the perpendicular green phase or cause deadlocks.
+      if (front > stop.boxStartS + 0.15 && rear < stop.boxEndS - 0.15) {
         return true;
       }
     }
@@ -890,7 +893,7 @@ export function stepSimulation(state, rawDt) {
         const boxExitBlocked =
           signalColor === 'green' &&
           leader !== null &&
-          leader.speed < 1.2 &&
+          leader.speed < 0.8 &&
           leader.s - leader.length / 2 < stop.boxEndS + v.length + 1.2 &&
           frontS <= stop.boxStartS;
 
